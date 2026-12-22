@@ -12,6 +12,10 @@
 #include "crypto/err.h"
 #include <openssl/crypto.h>
 #include <openssl/buffer.h>
+#ifdef CHARSET_EBCDIC
+#include <string.h>
+#include <openssl/ebcdic.h>
+#endif
 #include <openssl/err.h>
 #include "err_local.h"
 
@@ -33,6 +37,10 @@ void ERR_print_errors_cb(int (*cb)(const char *str, size_t len, void *u),
             data = "";
 
         hex = ossl_buf2hexstr_sep((const unsigned char *)&tid, sizeof(tid), '\0');
+#ifdef CHARSET_EBCDIC
+        if (hex != NULL)
+            ascii2ebcdic(hex, hex, strlen(hex));
+#endif
         snprintf(buf, sizeof(buf), "%s:", hex == NULL ? "<null>" : hex);
         offset = (int)strlen(buf);
         ossl_err_string_int(l, func, buf + offset, sizeof(buf) - offset);

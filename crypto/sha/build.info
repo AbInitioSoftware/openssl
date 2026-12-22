@@ -31,6 +31,13 @@ IF[{- !$disabled{asm} -}]
   $SHA1ASM_s390x=sha1-s390x.S sha256-s390x.S sha512-s390x.S
   $SHA1DEF_s390x=SHA1_ASM SHA256_ASM SHA512_ASM
 
+  # z/OS: sha_s390x.c picks KIMD or the C block function at run time;
+  # INCLUDE_C_* keeps the C block functions as sha*_block_data_order_c.
+  $SHA1ASM_s390xzos=sha_s390x.c
+  $SHA1DEF_s390xzos=\
+        SHA1_ASM INCLUDE_C_SHA1 SHA256_ASM INCLUDE_C_SHA256 \
+        SHA512_ASM INCLUDE_C_SHA512
+
   $SHA1ASM_armv4=sha1-armv4-large.S sha256-armv4.S sha512-armv4.S
   $SHA1DEF_armv4=SHA1_ASM SHA256_ASM SHA512_ASM
   $SHA1ASM_aarch64=sha1-armv8.S sha256-armv8.S sha512-armv8.S
@@ -68,6 +75,11 @@ IF[{- !$disabled{asm} -}]
   $KECCAK1600ASM_x86_64=keccak1600-x86_64.s keccak1600x4-avx512vl.s sha3_x4_avx512vl.c
 
   $KECCAK1600ASM_s390x=keccak1600-s390x.S
+
+  # z/OS: SHA-3 and SHAKE fast paths in sha3_prov.c/sha3.c are plain C over
+  # s390x_kimd()/s390x_klmd() gated on KECCAK1600_ASM; keccak1600.c supplies
+  # the software fallback.
+  $KECCAK1600ASM_s390xzos=keccak1600.c
 
   $KECCAK1600ASM_armv4=keccak1600-armv4.S
   $KECCAK1600ASM_aarch64=keccak1600-armv8.S

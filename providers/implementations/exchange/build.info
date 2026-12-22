@@ -12,6 +12,7 @@ ENDIF
 
 IF[{- !$disabled{asm} -}]
   $ECDEF_s390x=S390X_EC_ASM
+  $ECDEF_s390xzos=S390X_EC_ASM
 
   # Now that we have defined all the arch specific variables, use the
   # appropriate one, and define the appropriate macros

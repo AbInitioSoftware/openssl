@@ -11,6 +11,10 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#ifdef CHARSET_EBCDIC
+#include <string.h>
+#include <openssl/ebcdic.h>
+#endif
 #include "internal/common.h"
 #include <openssl/bio.h>
 #include <openssl/crypto.h>
@@ -123,6 +127,10 @@ static size_t internal_trace_cb(const char *buf, size_t cnt,
 
         tid = CRYPTO_THREAD_get_current_id();
         hex = OPENSSL_buf2hexstr((const unsigned char *)&tid, sizeof(tid));
+#ifdef CHARSET_EBCDIC
+        if (hex != NULL)
+            ascii2ebcdic(hex, hex, strlen(hex));
+#endif
         snprintf(buffer, sizeof(buffer), "TRACE[%s]:%s: ",
             hex == NULL ? "<null>" : hex,
             OSSL_trace_get_category_name(category));

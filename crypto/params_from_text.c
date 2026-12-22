@@ -169,11 +169,12 @@ static int construct_from_text(OSSL_PARAM *to, const OSSL_PARAM *paramdef,
             }
             break;
         case OSSL_PARAM_UTF8_STRING:
-#ifdef CHARSET_EBCDIC
-            ebcdic2ascii(buf, value, buf_n);
-#else
+            /*
+             * Keep OSSL_PARAM_UTF8_STRING parameters in native encoding,
+             * matching OSSL_PARAM_construct_utf8_string() and providers
+             * (curve names, cipher/digest names, encodings, properties).
+             */
             strncpy(buf, value, buf_n);
-#endif
             /* Don't count the terminating NUL byte as data */
             buf_n--;
             break;

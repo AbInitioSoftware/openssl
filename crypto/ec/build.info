@@ -27,6 +27,13 @@ IF[{- !$disabled{asm} -}]
   ENDIF
   $ECDEF_s390x=S390X_EC_ASM
 
+  # z/OS: plain C over s390x_pcc()/s390x_kdsa() in crypto/s390x_zos.c.
+  $ECASM_s390xzos=ecp_s390x_nistp.c
+  IF[{- !$disabled{'ecx'} -}]
+    $ECASM_s390xzos=$ECASM_s390xzos ecx_s390x.c
+  ENDIF
+  $ECDEF_s390xzos=S390X_EC_ASM
+
   $ECASM_armv4=ecp_nistz256.c ecp_nistz256-armv4.S
   $ECDEF_armv4=ECP_NISTZ256_ASM
   $ECASM_aarch64=ecp_nistz256.c ecp_nistz256-armv8.S

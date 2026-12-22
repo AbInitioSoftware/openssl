@@ -47,6 +47,11 @@
 #endif
 #include "rcu_internal.h"
 
+/* Prototype missing from some z/OS Clang system headers. */
+#if defined(CHARSET_EBCDIC) && defined(__clang_major__)
+int pthread_key_delete(pthread_key_t);
+#endif
+
 #if defined(__SANITIZE_THREAD__)
 #define TSAN_FAKE_UNLOCK(x)          \
     __tsan_mutex_pre_unlock((x), 0); \
@@ -176,6 +181,18 @@ static ossl_inline uint64_t fallback_atomic_sub_fetch(uint64_t *p, uint64_t v)
 }
 
 #define ATOMIC_SUB_FETCH(p, v, o) fallback_atomic_sub_fetch(p, v)
+
+/*
+ * Fallback placeholders for compilers that lack C11/GNU __ATOMIC_* macros.
+ * Guarded with #ifndef so clang/gcc's predefined __ATOMIC_ACQ_REL is not
+ * overwritten.
+ */
+#ifndef __ATOMIC_ACQ_REL
+#define __ATOMIC_ACQ_REL 0
+#endif
+#ifndef __ATOMIC_RELAXED
+#define __ATOMIC_RELAXED 0
+#endif
 #endif
 
 /*
@@ -1001,7 +1018,14 @@ int CRYPTO_THREAD_init_local(CRYPTO_THREAD_LOCAL *key, void (*cleanup)(void *))
 
 void *CRYPTO_THREAD_get_local(CRYPTO_THREAD_LOCAL *key)
 {
+#if defined(CHARSET_EBCDIC) && !defined(__clang__)
+    /* z/OS POSIX.4a draft 6 two-argument pthread_getspecific(). */
+    void *some_value;
+    pthread_getspecific(*key, &some_value);
+    return some_value;
+#else
     return pthread_getspecific(*key);
+#endif
 }
 
 int CRYPTO_THREAD_set_local(CRYPTO_THREAD_LOCAL *key, void *val)

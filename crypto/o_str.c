@@ -210,7 +210,13 @@ int ossl_strtoint(const char *str, char **endptr, int base, int *result)
 int OPENSSL_hexchar2int(unsigned char c)
 {
 #ifdef CHARSET_EBCDIC
-    c = os_toebcdic[c];
+    /*
+     * Callers pass either ASCII hex (wire/ASN.1 buffers) or native EBCDIC
+     * hex (CLI arguments/configs).  EBCDIC hex digits are all >= 0x80 while
+     * ASCII hex digits are < 0x80.
+     */
+    if (c < 0x80)
+        c = os_toebcdic[c];
 #endif
 
     switch (c) {

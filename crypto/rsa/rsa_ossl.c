@@ -18,7 +18,7 @@
 #include "crypto/sparse_array.h"
 #include "rsa_local.h"
 #include "internal/constant_time.h"
-#if defined(OPENSSL_SYS_TANDEM)
+#if defined(OPENSSL_SYS_TANDEM) || defined(__MVS__)
 #include "internal/tsan_assist.h"
 #include "internal/threads_common.h"
 #endif
@@ -222,13 +222,15 @@ err:
     return r;
 }
 
-#if defined(OPENSSL_SYS_TANDEM)
+#if defined(__MVS__)
+static TSAN_QUALIFIER uintptr_t tsan_thread_id = 1;
+#elif defined(OPENSSL_SYS_TANDEM)
 static TSAN_QUALIFIER uint64_t tsan_thread_id = 1;
 #endif
 
 static uintptr_t get_unique_thread_id(void)
 {
-#if defined(OPENSSL_SYS_TANDEM)
+#if defined(OPENSSL_SYS_TANDEM) || defined(__MVS__)
     uintptr_t thread_id = (uintptr_t)CRYPTO_THREAD_get_local_ex(CRYPTO_THREAD_LOCAL_TANDEM_ID_KEY,
         NULL);
 

@@ -22,7 +22,7 @@ sub quote_cmd_win32 {
     my $cmd = "";
 
     foreach my $arg (@_) {
-        if ($arg =~ m{\A[\w,-./@]+\z}) {
+        if ($arg =~ m{\A[\w,./@-]+\z}) {
             $cmd .= $arg . q{ };;
         } else {
             $cmd .= q{"} . quote_arg_win32($arg) . q{" };

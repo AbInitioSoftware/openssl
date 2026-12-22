@@ -15,7 +15,7 @@
 #include "arch/arm_arch.h"
 #endif
 
-#if defined(__s390x__) && defined(OPENSSL_CPUID_OBJ)
+#if (defined(__s390__) || defined(__s390x__)) && defined(OPENSSL_CPUID_OBJ)
 #include "arch/s390x_arch.h"
 #if defined(KECCAK1600_ASM)
 #define S390_SHA3 1
@@ -28,7 +28,7 @@ void SHA3_squeeze(uint64_t A[5][5], unsigned char *out, size_t len, size_t r, in
 
 void ossl_sha3_reset(KECCAK1600_CTX *ctx)
 {
-#if defined(__s390x__) && defined(OPENSSL_CPUID_OBJ)
+#if (defined(__s390__) || defined(__s390x__)) && defined(OPENSSL_CPUID_OBJ)
     if (!(OPENSSL_s390xcap_P.stfle[1] & S390X_CAPBIT(S390X_MSA12)))
 #endif
         memset(ctx->A, 0, sizeof(ctx->A));

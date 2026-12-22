@@ -38,6 +38,11 @@ IF[{- !$disabled{asm} && $config{processor} ne '386' -}]
 
   $CPUIDASM_s390x=s390xcap.c s390xcpuid.S
 
+  # z/OS: s390xcpuid.pl emits Linux-ABI GNU assembly, so s390x_zos.c supplies
+  # the same entry points as HLASM inline assembly.  mem_clr.c stays in the
+  # build because s390x_zos.c does not reimplement OPENSSL_cleanse.
+  $CPUIDASM_s390xzos=s390xcap.c s390x_zos.c mem_clr.c
+
   $CPUIDASM_armv4=armcap.c armv4cpuid.S
 
   $CPUIDASM_aarch64=armcap.c arm64cpuid.S

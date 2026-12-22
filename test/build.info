@@ -1364,6 +1364,11 @@ IF[{- !$disabled{tests} -}]
   INCLUDE[aesgcmtest]=../include ../apps/include
   DEPEND[aesgcmtest]=../libcrypto libtestutil.a
 
+  PROGRAMS{noinst}=cpacf_diff_test
+  SOURCE[cpacf_diff_test]=cpacf_diff_test.c
+  INCLUDE[cpacf_diff_test]=../include
+  DEPEND[cpacf_diff_test]=../libcrypto
+
   PROGRAMS{noinst}=context_internal_test
   SOURCE[context_internal_test]=context_internal_test.c
   INCLUDE[context_internal_test]=.. ../include ../apps/include
