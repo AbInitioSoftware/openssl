@@ -22,6 +22,8 @@ sub quote_cmd_win32 {
     my $cmd = "";
 
     foreach my $arg (@_) {
+        # Keep '-' at the end: in EBCDIC (IBM-1047) ',' (0x6B) > '.' (0x4B),
+        # so ",-." forms an invalid descending range.
         if ($arg =~ m{\A[\w,./@-]+\z}) {
             $cmd .= $arg . q{ };;
         } else {
